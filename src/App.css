@@ -1146,9 +1146,23 @@ tbody th {
 .sc-channels .sc-channel-row {
   display: grid;
   flex: 1;
-  grid-template-columns: 48px minmax(0, 1fr) 34px 34px auto;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
+}
+
+.sc-channel-labels {
+  display: grid;
+  justify-items: end;
+  line-height: 1.25;
+}
+
+.sc-channel-pw {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--muted);
 }
 
 .sc-channels b {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MessageSquareText, Star } from 'lucide-react'
+import { ArrowDown, ArrowUp, MessageSquareText, Minus, Star } from 'lucide-react'
 import { DIMENSIONS, QA_TARGET } from '../data/constants'
 import { NPS_ATTRIBUTES, NPS_TARGET, OSAT_TARGET, TREND_WEEKS } from '../data/scorecardData'
 import type { ScorecardData, ScorecardMetrics } from '../types/scorecard'
@@ -136,16 +136,32 @@ function ActivityPanel({ cur, prior }: { cur: ScorecardMetrics; prior: Scorecard
         {(['Phone', 'Chat', 'Email'] as const).map((channel) => {
           const count = cur.contacts[channel]
           const share = cur.totalContacts ? `${Math.round((count / cur.totalContacts) * 100)}%` : '\u2014'
+          const priorCount = prior ? prior.contacts[channel] : null
+          const priorShare = prior && prior.totalContacts ? `${Math.round((prior.contacts[channel] / prior.totalContacts) * 100)}%` : '\u2014'
+          const diff = priorCount === null ? null : count - priorCount
+          const ChangeIcon = diff === null || diff === 0 ? Minus : diff > 0 ? ArrowUp : ArrowDown
           return (
             <li key={channel}>
-              <BarTip title={channel} lines={[`${fmtInt(count)} contacts (${share} of total)`, priorLine(prior ? fmtInt(prior.contacts[channel]) : 'N/A')]} className="sc-channel-row">
+              <BarTip title={channel} lines={[`${fmtInt(count)} contacts (${share} of total)`, priorLine(priorCount === null ? 'N/A' : `${fmtInt(priorCount)} (${priorShare} of total)`)]} className="sc-channel-row">
                 <span className="sc-bar-label">{channel}</span>
                 <span className="sc-bar-track" aria-hidden="true">
                   <span style={{ width: `${(count / max) * 100}%`, background: CHANNEL_COLORS[channel] }} />
                 </span>
-                <b>{fmtInt(count)}</b>
-                <small>{share}</small>
-                <Delta value={change(count, prior?.contacts[channel], 'neutral', fmtInt, 0.5)} />
+                <span className="sc-channel-labels">
+                  <span className="sc-channel-now"><b>{fmtInt(count)}</b> <small>{share}</small></span>
+                  <span className="sc-channel-pw">
+                    PW: {priorCount === null ? 'N/A' : `${fmtInt(priorCount)} \u00b7 ${priorShare}`}
+                    {diff !== null && (
+                      <>
+                        {' ('}
+                        <ChangeIcon size={11} aria-hidden="true" />
+                        <span className="sr-only">{diff > 0 ? 'Up ' : diff < 0 ? 'Down ' : 'No change '}</span>
+                        {fmtInt(Math.abs(diff))}
+                        {')'}
+                      </>
+                    )}
+                  </span>
+                </span>
               </BarTip>
             </li>
           )
