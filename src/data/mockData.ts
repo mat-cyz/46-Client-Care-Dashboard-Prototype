@@ -60,7 +60,7 @@ export function mulberry32(seed: number) {
   }
 }
 
-const toRating = (z: number): Rating =>
+export const toRating = (z: number): Rating =>
   z > 1.175 ? 'exceeds' : z > -0.05 ? 'meets' : z > -0.915 ? 'mostly' : z > -1.555 ? 'partial' : 'opportunity'
 
 const ratingPoints = Object.fromEntries(RATINGS.map((r) => [r.key, r.points])) as Record<Rating, number>
@@ -166,7 +166,7 @@ export const defaultFilters: Filters = {
 }
 
 export const datasetMeta: DatasetMeta = {
-  lastRefreshed: '2026-11-24T05:52:00-05:00',
-  dataThrough: '2026-11-23',
+  lastRefreshed: '2026-11-30T05:52:00-05:00',
+  dataThrough: '2026-11-29',
   sources: ['Salesforce', 'Genesys', 'Medallia', 'Emplifi', 'PFS Web Sales', 'Product data'],
 }

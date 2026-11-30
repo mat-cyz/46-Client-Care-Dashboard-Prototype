@@ -159,6 +159,43 @@ Business Questions
 How old are our open cases?
 Is backlog under control?
 
+## Advisor Scorecard project plan
+Business objective for a single-page Advisor Scorecard to be used mostly by Advisors to provide a "quick glance" dashboard for an individual advisor performance to answer the questions: 
+- How am I doing? 
+- How am I doing compared to the team (represented by Camelia Team Score for NPS, OSAT, QA Score)?
+
+A weekly view woul be appropriate for this page. Default to prior completed week with a filter for selecting other past weeks. Another potential filter to be added to this page is Channel (Phone, Chat, Email) and maybe Contact Reason.
+
+Metrics to display on "Client Experience & Quality" section of this view consisted of KPI sub-section, Trend line sub-section, NPS Insights sub-section, and Quality Insights sub-section:
+- NPS Score
+- NPS Score Target (#) showing a static value of 70
+- NPS Valid Responses
+- NPS Survey Promoters
+- OSAT Score
+- OSAT Score Target (#) showing a static value of 85
+- OSAT Valid Responses
+- QA Score (Average Quality Assessment Score)
+- QA Score Target (#) showing a static value of 80
+- QA Evaluation Volume (# of Evaluations)
+- QA Exceeds Expectations Evaluations 
+
+Metrics to display on "Activity" section of this view:
+- Contacts Handled (# of Calls, # of Chats, # of Emails)
+- Calls per Hour
+
+Metrics to display on "Efficiency" section of this view:
+- Average Handle Time (AHT) for Phone
+- Average Talk Time
+- Average Hold Time 
+- Average After Call Work (ACW)
+
+Metrics to display on "Work Context" section of this view:
+- Availability %
+- FCR %
+- Transfers %
+- Escalation Rate %
+
+All sections provide a comparison with previous (prior) week values for each metric. 
 
 ## Data Source
 Salesforce Quality Assessment object with potential key fields:
@@ -207,7 +244,7 @@ Below is json file with brand styling:
 
 
 ## Refresh data cycle
-Footer with last refreshed date. The intended production cadence is a scheduled overnight load into curated gold-layer tables in Federated Data Platform (FDP). Source ingestion and reconciliation should complete before 5:00 AM Eastern; the dashboard then publishes the most recently completed business day. Data sources come from Salesforce, Genesys, Medallia, Emplifi, PFS Web Sales, Product data.
+Footer with last refreshed date. The intended production cadence is a scheduled overnight load into curated gold-layer tables in Federated Data Platform (FDP). Source ingestion and reconciliation should complete before 5:00 AM Eastern; the dashboard then publishes the most recently completed day. Data sources come from Salesforce, Genesys, Medallia, Emplifi, PFS Web Sales, Product data.
 
 ## Existing prototype website to refer
 Reference the entire project based on the Lucas Museum Dashboard prototype with the link to github below:

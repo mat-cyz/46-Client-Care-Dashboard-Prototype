@@ -82,7 +82,7 @@ export function KpiCard({ label, value, note, question, className = '', meter, t
   )
 }
 
-function VarianceChip({ change }: { change: NonNullable<KpiComparison['change']> }) {
+export function VarianceChip({ change }: { change: NonNullable<KpiComparison['change']> }) {
   const Icon = DIRECTION_ICON[change.direction]
   return (
     <span className={`kpi-variance ${change.tone}`}>

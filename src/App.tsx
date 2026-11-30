@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { PageId } from './types/navigation'
 import { pageFromHash } from './types/navigation'
+import { AdvisorScorecardView } from './views/AdvisorScorecardView'
 import { CaseManagementView } from './views/CaseManagementView'
 import { QualityAssessmentView } from './views/QualityAssessmentView'
 
@@ -18,9 +19,9 @@ function App() {
     setPage(next)
   }
 
-  return page === 'case-management'
-    ? <CaseManagementView page={page} onNavigate={navigate} />
-    : <QualityAssessmentView page={page} onNavigate={navigate} />
+  if (page === 'case-management') return <CaseManagementView page={page} onNavigate={navigate} />
+  if (page === 'advisor-scorecard') return <AdvisorScorecardView page={page} onNavigate={navigate} />
+  return <QualityAssessmentView page={page} onNavigate={navigate} />
 }
 
 export default App
