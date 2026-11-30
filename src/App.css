@@ -965,6 +965,18 @@ tbody th {
   gap: 4px;
 }
 
+/* Tooltips span the card instead of the icon, so they never extend past the edge of the column. */
+.sc-score .info-tip {
+  position: static;
+}
+
+.sc-score .info-tip-text {
+  top: 34px;
+  right: 8px;
+  left: 8px;
+  width: auto;
+}
+
 .sc-score h3 {
   font-family: var(--font-label);
   font-size: 13px;
@@ -1102,12 +1114,18 @@ tbody th {
   list-style: none;
 }
 
-.sc-bars li {
+.sc-bars li,
+.sc-channels li {
+  display: flex;
+  font-size: 12px;
+}
+
+.sc-bars .sc-bar-row {
   display: grid;
+  flex: 1;
   grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) 44px;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
 }
 
 .sc-bars b {
@@ -1125,12 +1143,12 @@ tbody th {
   height: 100%;
 }
 
-.sc-channels li {
+.sc-channels .sc-channel-row {
   display: grid;
+  flex: 1;
   grid-template-columns: 48px minmax(0, 1fr) 34px 34px auto;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
 }
 
 .sc-channels b {
@@ -1183,14 +1201,64 @@ tbody th {
 .sc-stack {
   display: flex;
   height: 26px;
-  overflow: hidden;
 }
 
-.sc-stack span {
+.sc-stack > .bar-tip {
   display: grid;
   place-items: center;
   font-size: 11px;
   color: var(--white);
+}
+
+/* Chart bar tooltips */
+.bar-tip {
+  position: relative;
+}
+
+.bar-tip:focus-visible {
+  outline-offset: 1px;
+}
+
+.bar-tip-text {
+  position: absolute;
+  z-index: 50;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: none;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 10px;
+  border: 1px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+.bar-tip-text.end {
+  right: 0;
+  left: auto;
+}
+
+.bar-tip-text.visible {
+  display: block;
+}
+
+.bar-tip-text strong {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bar-tip-text span {
+  display: block;
 }
 
 .sc-legend {

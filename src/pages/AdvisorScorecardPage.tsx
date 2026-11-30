@@ -4,6 +4,7 @@ import { DIMENSIONS, QA_TARGET } from '../data/constants'
 import { NPS_ATTRIBUTES, NPS_TARGET, OSAT_TARGET, TREND_WEEKS } from '../data/scorecardData'
 import type { ScorecardData, ScorecardMetrics } from '../types/scorecard'
 import { fmtInt } from '../utils/format'
+import { BarTip } from '../components/BarTip'
 import { Footer } from '../components/Footer'
 import { InfoTip } from '../components/InfoTip'
 import { VarianceChip } from '../components/KpiCard'
@@ -99,6 +100,7 @@ interface BarItem {
   label: string
   value: number | null
   color: string
+  tipLines: string[]
 }
 
 function BarList({ items, max, format }: { items: BarItem[]; max: number; format: (value: number | null) => string }) {
@@ -106,16 +108,20 @@ function BarList({ items, max, format }: { items: BarItem[]; max: number; format
     <ul className="sc-bars">
       {items.map((item) => (
         <li key={item.label}>
-          <span className="sc-bar-label">{item.label}</span>
-          <span className="sc-bar-track" aria-hidden="true">
-            <span style={{ width: `${item.value === null ? 0 : Math.min(100, (item.value / max) * 100)}%`, background: item.color }} />
-          </span>
-          <b>{format(item.value)}</b>
+          <BarTip title={item.label} lines={item.tipLines} className="sc-bar-row">
+            <span className="sc-bar-label">{item.label}</span>
+            <span className="sc-bar-track" aria-hidden="true">
+              <span style={{ width: `${item.value === null ? 0 : Math.min(100, (item.value / max) * 100)}%`, background: item.color }} />
+            </span>
+            <b>{format(item.value)}</b>
+          </BarTip>
         </li>
       ))}
     </ul>
   )
 }
+
+const priorLine = (value: string) => `Prior week: ${value}`
 
 const CHANNEL_COLORS = { Phone: '#456A76', Chat: '#B687AC', Email: '#FD625E' } as const
 const SEGMENT_COLORS = { talk: '#456A76', hold: '#B59525', acw: '#B687AC' } as const
@@ -129,15 +135,18 @@ function ActivityPanel({ cur, prior }: { cur: ScorecardMetrics; prior: Scorecard
       <ul className="sc-channels">
         {(['Phone', 'Chat', 'Email'] as const).map((channel) => {
           const count = cur.contacts[channel]
+          const share = cur.totalContacts ? `${Math.round((count / cur.totalContacts) * 100)}%` : '\u2014'
           return (
             <li key={channel}>
-              <span className="sc-bar-label">{channel}</span>
-              <span className="sc-bar-track" aria-hidden="true">
-                <span style={{ width: `${(count / max) * 100}%`, background: CHANNEL_COLORS[channel] }} />
-              </span>
-              <b>{fmtInt(count)}</b>
-              <small>{cur.totalContacts ? `${Math.round((count / cur.totalContacts) * 100)}%` : '\u2014'}</small>
-              <Delta value={change(count, prior?.contacts[channel], 'neutral', fmtInt, 0.5)} />
+              <BarTip title={channel} lines={[`${fmtInt(count)} contacts (${share} of total)`, priorLine(prior ? fmtInt(prior.contacts[channel]) : 'N/A')]} className="sc-channel-row">
+                <span className="sc-bar-label">{channel}</span>
+                <span className="sc-bar-track" aria-hidden="true">
+                  <span style={{ width: `${(count / max) * 100}%`, background: CHANNEL_COLORS[channel] }} />
+                </span>
+                <b>{fmtInt(count)}</b>
+                <small>{share}</small>
+                <Delta value={change(count, prior?.contacts[channel], 'neutral', fmtInt, 0.5)} />
+              </BarTip>
             </li>
           )
         })}
@@ -186,11 +195,19 @@ function EfficiencyPanel({ cur, prior }: { cur: ScorecardMetrics; prior: Scoreca
       </dl>
       <p className="sc-subhead">Average call times</p>
       {total > 0 ? (
-        <div className="sc-stack" role="img" aria-label={`Average handle time split: ${parts.map((p) => `${p.label} ${fmtDuration(p.value)}`).join(', ')}`}>
+        <div className="sc-stack" role="group" aria-label={`Average handle time split: ${parts.map((p) => `${p.label} ${fmtDuration(p.value)}`).join(', ')}`}>
           {parts.map((p) => {
             const share = ((p.value ?? 0) / total) * 100
             return (
-              <span key={p.key} style={{ width: `${share}%`, background: SEGMENT_COLORS[p.key] }}>{share >= 8 ? `${share.toFixed(1)}%` : ''}</span>
+              <BarTip
+                key={p.key}
+                title={p.label}
+                lines={[`${fmtDuration(p.value)} (${share.toFixed(1)}% of phone AHT)`, priorLine(fmtDuration(p.prior))]}
+                align={p.key === 'talk' ? 'start' : 'end'}
+                style={{ width: `${share}%`, background: SEGMENT_COLORS[p.key] }}
+              >
+                {share >= 8 ? `${share.toFixed(1)}%` : ''}
+              </BarTip>
             )
           })}
         </div>
@@ -371,11 +388,35 @@ export function AdvisorScorecardPage({ data, state, onRetry }: { data: Scorecard
 
             <div className="sc-insights">
               <Panel title="NPS insights" subtitle="Positive survey responses by attribute">
-                <BarList items={NPS_ATTRIBUTES.map((label, i) => ({ label, value: cur.attributes[i], color: ATTRIBUTE_COLOR }))} max={100} format={fmtPercent} />
+                <BarList
+                  items={NPS_ATTRIBUTES.map((label, i) => ({
+                    label,
+                    value: cur.attributes[i],
+                    color: ATTRIBUTE_COLOR,
+                    tipLines: [
+                      `${fmtPercent(cur.attributes[i])} of ${cur.npsResponses} NPS survey responses were positive`,
+                      priorLine(fmtPercent(prior?.attributes[i] ?? null)),
+                    ],
+                  }))}
+                  max={100}
+                  format={fmtPercent}
+                />
                 <p className="chart-note">Attribute percentages, not separate NPS scores.</p>
               </Panel>
               <Panel title="Quality insights" subtitle="Category scores &middot; Selected period">
-                <BarList items={DIMENSIONS.map((d, i) => ({ label: d.label, value: cur.categories[i], color: CATEGORY_COLORS[i] }))} max={120} format={fmtPercent} />
+                <BarList
+                  items={DIMENSIONS.map((d, i) => ({
+                    label: d.label,
+                    value: cur.categories[i],
+                    color: CATEGORY_COLORS[i],
+                    tipLines: [
+                      `${fmtPercent(cur.categories[i])} average score across ${cur.qaEvals} QA evaluations`,
+                      priorLine(fmtPercent(prior?.categories[i] ?? null)),
+                    ],
+                  }))}
+                  max={120}
+                  format={fmtPercent}
+                />
                 <p className="chart-note">Bars scale to 120% (Exceeds Expectations). Overall score follows QA weighting.</p>
               </Panel>
             </div>
