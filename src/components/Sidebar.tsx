@@ -12,7 +12,7 @@ interface NavEntry {
 }
 
 const NAVIGATION: NavEntry[] = [
-  { id: 'executive-overview', label: 'Executive Overview', icon: LayoutDashboard, scope: 'headline Client Care KPIs for leadership.' },
+  { id: 'executive-overview', label: 'Executive Overview', icon: LayoutDashboard, page: 'executive-overview' },
   { id: 'advisor-scorecard', label: 'Advisor Scorecard', icon: Users, page: 'advisor-scorecard' },
   { id: 'voice-of-customer', label: 'Voice of Customer', icon: MessageSquareText, scope: 'survey and sentiment trends.' },
   { id: 'voice-details', label: 'Voice Details', icon: TableProperties, scope: 'verbatim feedback with case-level drill-through.' },

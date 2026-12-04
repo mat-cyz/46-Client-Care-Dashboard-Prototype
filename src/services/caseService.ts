@@ -2,7 +2,7 @@ import { MONTHS } from '../data/constants'
 import { AGING_BUCKETS, BOUTIQUES, CASE_TYPES, CLIENT_TIERS, NO_BOUTIQUE, TECHNICAL_REASONS } from '../data/caseTypes'
 import type { CaseRecord } from '../data/caseTypes'
 import { getCases } from '../data/caseData'
-import { DATA_END, DATA_START, addDays, datasetMeta } from '../data/mockData'
+import { DATA_END, DATA_START, LAST_COMPLETE_MONTH, addDays, datasetMeta } from '../data/mockData'
 import type {
   AgingRow,
   CaseDashboardData,
@@ -136,7 +136,7 @@ function buildCaseData(filters: CaseFilters): CaseDashboardData {
     .sort((a, b) => b.cases - a.cases)
 
   const firstKey = DATA_START.slice(0, 7)
-  const lastKey = DATA_END.slice(0, 7)
+  const lastKey = LAST_COMPLETE_MONTH
   const trendMonth: CaseTrendPoint[] = MONTHS.flatMap((month, index) => {
     const mm = String(index + 1).padStart(2, '0')
     if (!filters.years.some((y) => `${y}-${mm}` >= firstKey && `${y}-${mm}` <= lastKey)) return []

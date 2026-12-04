@@ -1,6 +1,6 @@
 import { DIMENSIONS, MONTHS, QA_TARGET, RATINGS } from '../data/constants'
 import type { DimensionKey, Rating } from '../data/constants'
-import { assessments, addDays, DATA_END, DATA_START, datasetMeta } from '../data/mockData'
+import { assessments, addDays, DATA_START, LAST_COMPLETE_MONTH, datasetMeta } from '../data/mockData'
 import type {
   AdvisorRow,
   ChannelRow,
@@ -91,7 +91,7 @@ function buildDashboardData(filters: Filters): DashboardData {
   })
 
   const firstKey = DATA_START.slice(0, 7)
-  const lastKey = DATA_END.slice(0, 7)
+  const lastKey = LAST_COMPLETE_MONTH
   const trend: TrendPoint[] = MONTHS.flatMap((month, monthIndex) => {
     const mm = String(monthIndex + 1).padStart(2, '0')
     const hasData = filters.years.some((year) => `${year}-${mm}` >= firstKey && `${year}-${mm}` <= lastKey)

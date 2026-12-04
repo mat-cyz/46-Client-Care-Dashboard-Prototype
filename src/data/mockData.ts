@@ -3,7 +3,7 @@ import type { Channel, Rating, Status, Team } from './constants'
 import type { DatasetMeta, Filters, QualityAssessment } from '../types/dashboard'
 
 export const DATA_START = '2024-12-01'
-export const DATA_END = '2026-11-30'
+export const DATA_END = '2026-12-03'
 
 interface Advisor {
   name: string
@@ -49,6 +49,9 @@ const DAY_MS = 86_400_000
 const toMs = (date: string) => Date.parse(`${date}T00:00:00Z`)
 export const addDays = (date: string, days: number) => new Date(toMs(date) + days * DAY_MS).toISOString().slice(0, 10)
 export const daysBetween = (from: string, to: string) => Math.round((toMs(to) - toMs(from)) / DAY_MS)
+
+// Monthly trends stop at the last fully loaded month so a month in progress does not read as a drop.
+export const LAST_COMPLETE_MONTH = addDays(DATA_END, 1).slice(5, 7) !== DATA_END.slice(5, 7) ? DATA_END.slice(0, 7) : addDays(`${DATA_END.slice(0, 7)}-01`, -1).slice(0, 7)
 
 export function mulberry32(seed: number) {
   let state = seed
@@ -166,7 +169,7 @@ export const defaultFilters: Filters = {
 }
 
 export const datasetMeta: DatasetMeta = {
-  lastRefreshed: '2026-11-30T05:52:00-05:00',
-  dataThrough: '2026-11-29',
+  lastRefreshed: '2026-12-04T05:52:00-05:00',
+  dataThrough: '2026-12-03',
   sources: ['Salesforce', 'Genesys', 'Medallia', 'Emplifi', 'PFS Web Sales', 'Product data'],
 }
