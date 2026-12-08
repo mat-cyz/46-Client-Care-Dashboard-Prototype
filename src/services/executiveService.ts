@@ -156,8 +156,9 @@ function buildInsights(
     sentences.push(`${slText}.`)
   }
 
-  const riser = movers.find((m) => (m.change ?? 0) >= 3 && m.share >= 2)
-  const decliner = [...movers].reverse().find((m) => (m.change ?? 0) <= -3 && m.share >= 2)
+  const byChange = [...movers].sort((a, b) => (b.change ?? 0) - (a.change ?? 0))
+  const riser = byChange.find((m) => (m.change ?? 0) >= 3 && m.share >= 2)
+  const decliner = [...byChange].reverse().find((m) => (m.change ?? 0) <= -3 && m.share >= 2)
   if (riser && decliner) sentences.push(`${decliner.reason} contacts declined ${signed(decliner.change ?? 0, '%', 0)}, though ${riser.reason} contacts increased ${signed(riser.change ?? 0, '%', 0)}.`)
   else if (riser) sentences.push(`${riser.reason} contacts increased ${signed(riser.change ?? 0, '%', 0)}.`)
   else if (decliner) sentences.push(`${decliner.reason} contacts declined ${signed(decliner.change ?? 0, '%', 0)}.`)
@@ -307,7 +308,8 @@ function buildExecutiveData(filters: ExecFilters): ExecDashboardData {
     .filter((row) => row.offered > 0)
     .sort((a, b) => b.offered - a.offered)
     .slice(0, TOP_REASONS)
-  const reasonMovers = hasPrior ? reasons.filter((r) => r.change !== null).sort((a, b) => (b.change ?? 0) - (a.change ?? 0)) : []
+  // Movers keep the volume order of Top Contact Reasons so the two visuals line up row by row.
+  const reasonMovers = hasPrior ? reasons.filter((r) => r.change !== null) : []
 
   return {
     empty: false,

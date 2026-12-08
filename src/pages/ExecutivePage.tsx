@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react'
 import {
   ContactReasonChart,
-  DivisionBarChart,
+  DivisionDonutChart,
   DivisionTrendChart,
   HandleRateChart,
   HandleTimeChart,
@@ -28,6 +28,14 @@ type Better = 'higher' | 'lower' | 'neutral'
 
 const VOLUME_VIEWS = ['Week', 'Month'] as const
 const DIVISION_VIEWS = ['Current Period', 'Trend Over Time'] as const
+const OPS_VIEWS = ['Service Level', 'Handle Time', 'NPS', 'OSAT', 'Quality Assessment'] as const
+const OPS_SUBTITLES: Record<(typeof OPS_VIEWS)[number], string> = {
+  'Service Level': `Monthly against the ${SERVICE_LEVEL_TARGET}% target`,
+  'Handle Time': 'AHT (left axis) and ACW (right axis), monthly',
+  NPS: 'Monthly',
+  OSAT: 'Monthly, out of 10',
+  'Quality Assessment': 'Exceeds Expectations % (left) and Average QA Score (right), monthly',
+}
 
 const SL_LABEL = { good: 'On target', warn: 'Near target', bad: 'Below target' } as const
 
@@ -94,6 +102,7 @@ function SectionTitle({ title, children }: { title: string; children?: string })
 export function ExecutivePage({ data, state, onRetry }: { data: ExecDashboardData | null; state: LoadState; onRetry: () => void }) {
   const [volumeView, setVolumeView] = useState<(typeof VOLUME_VIEWS)[number]>('Week')
   const [divisionView, setDivisionView] = useState<(typeof DIVISION_VIEWS)[number]>('Current Period')
+  const [opsView, setOpsView] = useState<(typeof OPS_VIEWS)[number]>('Service Level')
 
   if (!data) {
     return state === 'error' ? (
@@ -264,7 +273,7 @@ export function ExecutivePage({ data, state, onRetry }: { data: ExecDashboardDat
               subtitle="Contact volume and % contribution"
               action={<SegmentedControl label="Division view" options={DIVISION_VIEWS} value={divisionView} onChange={setDivisionView} />}
             >
-              {divisionView === 'Current Period' ? <DivisionBarChart rows={data.divisions} /> : <DivisionTrendChart points={data.divisionTrend} />}
+              {divisionView === 'Current Period' ? <DivisionDonutChart rows={data.divisions} /> : <DivisionTrendChart points={data.divisionTrend} />}
             </Panel>
             <Panel title="Top Contact Reasons" subtitle="Top 10 by volume and % share">
               <ContactReasonChart rows={data.reasons} />
@@ -274,25 +283,24 @@ export function ExecutivePage({ data, state, onRetry }: { data: ExecDashboardDat
             </Panel>
           </div>
 
-          <SectionTitle title="Operational Efficiency">Are we handling it efficiently?</SectionTitle>
-          <div className="exec-row two">
-            <Panel title="Service Level Trend" subtitle={`Monthly against the ${SERVICE_LEVEL_TARGET}% target`}>
-              <ServiceLevelChart points={trendMonth} />
-            </Panel>
-            <Panel title="Handle Time Trend" subtitle="AHT (left axis) and ACW (right axis), monthly">
-              <HandleTimeChart points={trendMonth} />
-            </Panel>
-          </div>
-
-          <SectionTitle title="Customer Experience">Are clients happy?</SectionTitle>
-          <div className="exec-row three">
-            <Panel title="NPS Trend" subtitle="Monthly">
-              <ScoreTrendChart points={trendMonth} metric="nps" />
-            </Panel>
-            <Panel title="OSAT Trend" subtitle="Monthly, out of 10">
-              <ScoreTrendChart points={trendMonth} metric="osat" />
-            </Panel>
-            <Panel title="Client Experience Movement" subtitle={`Current vs ${priorLabel.toLowerCase()}`}>
+          <div className="exec-row ops">
+            <div className="exec-col">
+              <SectionTitle title="Operational Efficiency and Quality & Service Health">Are we handling it efficiently? Are we providing quality service?</SectionTitle>
+              <Panel
+                title={`${opsView} Trend`}
+                subtitle={OPS_SUBTITLES[opsView]}
+                action={<SegmentedControl label="Trend metric" options={OPS_VIEWS} value={opsView} onChange={setOpsView} />}
+              >
+                {opsView === 'Service Level' && <ServiceLevelChart points={trendMonth} />}
+                {opsView === 'Handle Time' && <HandleTimeChart points={trendMonth} />}
+                {opsView === 'NPS' && <ScoreTrendChart points={trendMonth} metric="nps" />}
+                {opsView === 'OSAT' && <ScoreTrendChart points={trendMonth} metric="osat" />}
+                {opsView === 'Quality Assessment' && <QualityTrendChart points={trendMonth} />}
+              </Panel>
+            </div>
+            <div className="exec-col">
+              <SectionTitle title="Customer Experience">Are clients happy?</SectionTitle>
+              <Panel title="Client Experience Movement" className="exec-movement-panel" subtitle={`Current vs ${priorLabel.toLowerCase()}`}>
               <div className="table-wrap">
                 <table className="exec-movement">
                   <thead>
@@ -327,30 +335,8 @@ export function ExecutivePage({ data, state, onRetry }: { data: ExecDashboardDat
                 </table>
               </div>
               <p className="chart-note">Movement is the change versus the {priorLabel.toLowerCase()}.</p>
-            </Panel>
-          </div>
-
-          <SectionTitle title="Quality & Service Health">Are we providing quality service?</SectionTitle>
-          <div className="exec-row quality">
-            <KpiCard
-              label="Exceeds Expectations %"
-              value={current.exceedsPct === null ? 'N/A' : fmtPct(current.exceedsPct)}
-              note="QA evaluations with an Overall QA of Yes"
-              comparison={unitComparison(compareLabel, current.exceedsPct, prior?.exceedsPct, fmtPct, 'higher', ' pts', 1)}
-              spark={spark((p) => p.exceedsPct)}
-              question="Is the service we deliver meeting the standard clients experience?"
-            />
-            <KpiCard
-              label="Average QA Score"
-              value={current.avgQa === null ? 'N/A' : current.avgQa.toFixed(1)}
-              note="Average across QA evaluations, 0-135 scale"
-              comparison={unitComparison(compareLabel, current.avgQa, prior?.avgQa, (n) => n.toFixed(1), 'higher', '', 1)}
-              spark={spark((p) => p.avgQa)}
-              question="How well are advisors scoring on quality assessments?"
-            />
-            <Panel title="Quality Trend" subtitle="Exceeds Expectations % (left) and Average QA Score (right), monthly">
-              <QualityTrendChart points={trendMonth} />
-            </Panel>
+              </Panel>
+            </div>
           </div>
         </>
       )}

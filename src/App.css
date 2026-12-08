@@ -1423,8 +1423,7 @@ tbody th {
 }
 
 /* Header and value stay on top, the note stays at the bottom, and the sparkline takes all the space between. */
-.kpi-grid.eight .kpi-card,
-.exec-row.quality .kpi-card {
+.kpi-grid.eight .kpi-card {
   grid-template-rows: auto auto minmax(24px, 1fr) auto;
 }
 
@@ -1476,13 +1475,7 @@ tbody th {
 
 .exec-row.hero { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .exec-row.drivers { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.9fr); }
-.exec-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.exec-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.exec-row.quality { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); }
-
-.exec-row.quality .kpi-value {
-  font-size: 32px;
-}
+.exec-row.ops { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 
 .exec-row.drivers .panel,
 .exec-row.drivers .chart {
@@ -1503,6 +1496,69 @@ tbody th {
 .exec-row.drivers .movers {
   flex: 1;
   grid-auto-rows: 1fr;
+  gap: 0;
+  /* Matches the bar area of Top Contact Reasons (plot top margin and x-axis) so rows line up. */
+  padding: 4px 0 12px;
+}
+
+.exec-row.drivers .chart.donut {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.donut-plot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.donut-center b {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.donut-center small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.donut-legend {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.donut-legend li {
+  display: grid;
+  grid-template-columns: 10px auto;
+  column-gap: 8px;
+  align-items: center;
+}
+
+.donut-legend i {
+  width: 10px;
+  height: 10px;
+}
+
+.donut-legend span {
+  font-size: 13px;
 }
 
 .exec-hero-action {
@@ -1596,6 +1652,29 @@ tbody th {
 .mover-value.up { color: var(--coral-dark); }
 .mover-value.down { color: #0f5c55; }
 
+.exec-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.exec-col > .panel {
+  flex: 1;
+}
+
+.exec-row.ops .exec-movement-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.exec-row.ops .exec-movement-panel .table-wrap {
+  flex: 1;
+}
+
+.exec-row.ops .exec-movement-panel table {
+  height: 100%;
+}
+
 .exec-movement {
   font-size: 14px;
 }
@@ -1607,18 +1686,12 @@ tbody th {
 @media (max-width: 1500px) {
   .exec-row.drivers { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
   .exec-row.drivers > :last-child { grid-column: 1 / -1; }
-  .exec-row.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .exec-row.three > :last-child { grid-column: 1 / -1; }
-  .exec-row.quality { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .exec-row.quality > :last-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 1100px) {
   .exec-row.hero,
   .exec-row.drivers,
-  .exec-row.two,
-  .exec-row.three,
-  .exec-row.quality {
+  .exec-row.ops {
     grid-template-columns: 1fr;
   }
 

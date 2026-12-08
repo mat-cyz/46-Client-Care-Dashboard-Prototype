@@ -9,12 +9,15 @@ import {
   Legend,
   Line,
   LineChart,
+  Pie,
+  PieChart,
   ReferenceLine,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts'
 import { DIVISIONS, DIVISION_COLORS, SERVICE_LEVEL_TARGET } from '../data/executiveData'
+import type { Division } from '../data/executiveData'
 import type { DivisionRow, DivisionTrendPoint, ExecTrendPoint, ReasonRow } from '../types/executive'
 import { fmtDuration, fmtInt, fmtPct } from '../utils/format'
 import { Plot } from './Charts'
@@ -28,6 +31,8 @@ const GRID = '#E3E3E3'
 const TICK = { fontSize: 12, fill: '#475052' }
 const TOOLTIP_STYLE = { border: `1px solid ${GRID}`, borderRadius: 0, fontSize: 12, color: INK }
 const MARGIN = { top: 6, right: 8, bottom: 0, left: -6 }
+// Shared by the metric trends in the Operational Efficiency and Quality & Service Health section.
+const OPS_PLOT_HEIGHT = 260
 const TIME_AXIS = { interval: 'preserveStartEnd' as const, minTickGap: 12, tick: { ...TICK, fontSize: 11 }, tickLine: false, axisLine: { stroke: GRID } }
 
 const asNumber = (value: unknown) => (typeof value === 'number' ? value : Number(value))
@@ -115,22 +120,83 @@ function DivisionTooltip({ active, payload }: DivisionTooltipProps) {
   )
 }
 
-export function DivisionBarChart({ rows }: { rows: DivisionRow[] }) {
-  const data = rows.map((row) => ({ ...row, label: `${fmtInt(row.offered)} · ${fmtPct(row.share)}` }))
+// Slice labels sit mid-ring; dark slices get white text.
+const DARK_SLICES: readonly string[] = [DIVISION_COLORS.Fashion]
+
+interface DonutLabelProps {
+  cx?: number
+  cy?: number
+  midAngle?: number
+  innerRadius?: number
+  outerRadius?: number
+  division?: Division
+  share?: number
+  offered?: number
+}
+
+function DonutLabel({ cx = 0, cy = 0, midAngle = 0, innerRadius = 0, outerRadius = 0, division, share = 0, offered = 0 }: DonutLabelProps) {
+  const radius = (innerRadius + outerRadius) / 2
+  const angle = (-midAngle * Math.PI) / 180
+  const x = cx + radius * Math.cos(angle)
+  const y = cy + radius * Math.sin(angle)
+  const fill = division && DARK_SLICES.includes(DIVISION_COLORS[division]) ? '#FFFFFF' : INK
   return (
-    <div className="chart" role="img" aria-label="Horizontal bar chart of contact volume and percent contribution by division">
-      <Plot height={220}>
-        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 96, bottom: 0, left: 0 }} barCategoryGap="22%">
-          <CartesianGrid horizontal={false} stroke={GRID} />
-          <XAxis type="number" tickFormatter={thousands} tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} />
-          <YAxis type="category" dataKey="division" width={150} tick={SingleLineTick} tickLine={false} axisLine={false} interval={0} />
-          <Tooltip content={<DivisionTooltip />} cursor={{ fill: 'rgba(0,0,0,0.04)' }} />
-          <Bar dataKey="offered" isAnimationActive={false}>
-            {data.map((row) => <Cell key={row.division} fill={DIVISION_COLORS[row.division]} />)}
-            <LabelList dataKey="label" position="right" fontSize={11} fill={INK} />
-          </Bar>
-        </BarChart>
-      </Plot>
+    <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill={fill}>
+      <tspan x={x} dy="-0.6em" fontSize={12} fontWeight={600}>{fmtPct(share)}</tspan>
+      <tspan x={x} dy="1.3em" fontSize={11}>{fmtInt(offered)}</tspan>
+    </text>
+  )
+}
+
+// Donut with the total in the middle, each slice labelled with its percent share and volume, and a name-only legend.
+export function DivisionDonutChart({ rows }: { rows: DivisionRow[] }) {
+  const total = rows.reduce((sum, row) => sum + row.offered, 0)
+  return (
+    <div className="chart donut" role="img" aria-label="Donut chart of contact volume and percent contribution by division">
+      <div className="donut-plot">
+        <Plot height={220}>
+          <PieChart>
+            <Tooltip content={<DivisionTooltip />} />
+            <Pie data={rows} dataKey="offered" nameKey="division" innerRadius="46%" outerRadius="94%" paddingAngle={2} stroke="#FFFFFF" label={<DonutLabel />} labelLine={false} isAnimationActive={false}>
+              {rows.map((row) => <Cell key={row.division} fill={DIVISION_COLORS[row.division]} />)}
+            </Pie>
+          </PieChart>
+        </Plot>
+        <div className="donut-center">
+          <b>{fmtInt(total)}</b>
+          <small>contacts</small>
+        </div>
+      </div>
+      <ul className="donut-legend">
+        {rows.map((row) => (
+          <li key={row.division}>
+            <i style={{ background: DIVISION_COLORS[row.division] }} />
+            <span>{row.division}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+interface DivisionTrendTooltipProps {
+  active?: boolean
+  label?: string | number
+  payload?: ReadonlyArray<{ name?: string | number; value?: unknown; color?: string }>
+}
+
+function DivisionTrendTooltip({ active, label, payload }: DivisionTrendTooltipProps) {
+  if (!active || !payload?.length) return null
+  const total = payload.reduce((sum, entry) => sum + asNumber(entry.value), 0)
+  return (
+    <div className="risk-tooltip">
+      <strong>{label}</strong>
+      {[...payload].reverse().map((entry) => (
+        <span key={String(entry.name)} style={{ color: entry.color }}>
+          {entry.name}: {fmtInt(asNumber(entry.value))} ({fmtPct(total ? (asNumber(entry.value) / total) * 100 : 0)} of total)
+        </span>
+      ))}
+      <span>Total: {fmtInt(total)}</span>
     </div>
   )
 }
@@ -144,7 +210,7 @@ export function DivisionTrendChart({ points }: { points: DivisionTrendPoint[] })
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="label" {...TIME_AXIS} />
           <YAxis tickFormatter={thousands} tick={TICK} tickLine={false} axisLine={false} width={44} />
-          <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'rgba(0,0,0,0.04)' }} formatter={(value, name) => [fmtInt(asNumber(value)), String(name)]} />
+          <Tooltip content={<DivisionTrendTooltip />} cursor={{ fill: 'rgba(0,0,0,0.04)' }} />
           <Legend verticalAlign="bottom" iconType="square" wrapperStyle={{ fontSize: 11 }} />
           {DIVISIONS.map((division) => (
             <Bar key={division} dataKey={division} stackId="division" fill={DIVISION_COLORS[division]} isAnimationActive={false} />
@@ -160,7 +226,7 @@ export function ContactReasonChart({ rows }: { rows: ReasonRow[] }) {
   return (
     <div className="chart" role="img" aria-label="Horizontal bar chart of the top 10 contact reasons by volume and percent share">
       <Plot height={300}>
-        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 96, bottom: 0, left: 0 }} barCategoryGap={3}>
+        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 116, bottom: 0, left: 0 }} barCategoryGap={3}>
           <CartesianGrid horizontal={false} stroke={GRID} />
           <XAxis type="number" tickFormatter={thousands} tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} />
           <YAxis type="category" dataKey="reason" width={150} tick={SingleLineTick} tickLine={false} axisLine={false} interval={0} />
@@ -207,7 +273,7 @@ export function ReasonMovers({ rows, priorLabel }: { rows: ReasonRow[]; priorLab
 export function ServiceLevelChart({ points }: { points: ExecTrendPoint[] }) {
   return (
     <div className="chart" role="img" aria-label={`Line chart of service level by month against the ${SERVICE_LEVEL_TARGET}% target`}>
-      <Plot height={200}>
+      <Plot height={OPS_PLOT_HEIGHT}>
         <LineChart data={points} margin={MARGIN}>
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="label" {...TIME_AXIS} />
@@ -224,7 +290,7 @@ export function ServiceLevelChart({ points }: { points: ExecTrendPoint[] }) {
 export function HandleTimeChart({ points }: { points: ExecTrendPoint[] }) {
   return (
     <div className="chart" role="img" aria-label="Dual-axis line chart of average handle time and after call work by month">
-      <Plot height={200}>
+      <Plot height={OPS_PLOT_HEIGHT}>
         <LineChart data={points} margin={{ ...MARGIN, right: 0 }}>
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="label" {...TIME_AXIS} />
@@ -245,7 +311,7 @@ export function ScoreTrendChart({ points, metric }: { points: ExecTrendPoint[]; 
   const name = isNps ? 'NPS' : 'OSAT'
   return (
     <div className="chart" role="img" aria-label={`Line chart of ${name} by month`}>
-      <Plot height={190}>
+      <Plot height={OPS_PLOT_HEIGHT}>
         <LineChart data={points} margin={MARGIN}>
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="label" {...TIME_AXIS} />
@@ -261,7 +327,7 @@ export function ScoreTrendChart({ points, metric }: { points: ExecTrendPoint[]; 
 export function QualityTrendChart({ points }: { points: ExecTrendPoint[] }) {
   return (
     <div className="chart" role="img" aria-label="Dual-axis line chart of Exceeds Expectations percent and Average QA Score by month">
-      <Plot height={150}>
+          <Plot height={OPS_PLOT_HEIGHT}>
         <LineChart data={points} margin={{ ...MARGIN, right: 0 }}>
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="label" {...TIME_AXIS} />
