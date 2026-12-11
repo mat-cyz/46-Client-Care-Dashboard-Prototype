@@ -19,6 +19,7 @@ import { Panel } from '../components/Panel'
 import { SegmentedControl } from '../components/SegmentedControl'
 import { Sparkline } from '../components/Sparkline'
 import { SERVICE_LEVEL_TARGET } from '../data/executiveData'
+import { EXEC_DEFINITIONS } from '../data/glossaryData'
 import { serviceLevelStatus } from '../services/executiveService'
 import type { ExecDashboardData } from '../types/executive'
 import { fmtDuration, fmtInt, fmtPct, fmtSeconds } from '../utils/format'
@@ -38,20 +39,6 @@ const OPS_SUBTITLES: Record<(typeof OPS_VIEWS)[number], string> = {
 }
 
 const SL_LABEL = { good: 'On target', warn: 'Near target', bad: 'Below target' } as const
-
-const EXEC_DEFINITIONS = [
-  ['Contacts Offered', 'Contacts presented to Client Care across phone, chat, and email in the selected period.'],
-  ['Contacts Handled', 'Offered contacts that an advisor answered or responded to.'],
-  ['Handle Rate', 'Contacts Handled divided by Contacts Offered.'],
-  ['Service Level', `Share of offered contacts answered within the channel's service threshold. Target ${SERVICE_LEVEL_TARGET}%; green at or above target, yellow within 3 points below, red otherwise.`],
-  ['AHT', 'Average handle time: talk, hold, and after call work per handled contact.'],
-  ['ACW', 'Average after call work time per handled contact.'],
-  ['NPS', 'Net Promoter Score: percent promoters minus percent detractors from post-contact surveys.'],
-  ['OSAT', 'Overall satisfaction, averaged on a 10-point scale from post-contact surveys.'],
-  ['Average QA Score', 'Mean QA score across evaluations, on the 0 to 135 scale.'],
-  ['Exceeds Expectations %', 'Share of QA evaluations where Overall QA is "Yes" (shown as Overall Exceeds Expectations Rate in the movement table and on the Quality Assessment page).'],
-  ['Previous period', 'The same span of months immediately before the selection, so one month compares to the month before it. Not shown when it falls before December 2024.'],
-] as const
 
 function change(delta: number | null, better: Better, text: string, flat: boolean): KpiComparison['change'] {
   if (delta === null || Number.isNaN(delta)) return null

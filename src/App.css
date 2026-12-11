@@ -826,6 +826,75 @@ tbody th {
   color: var(--muted);
 }
 
+/* Glossary */
+.glossary-search {
+  min-width: 260px;
+}
+
+.glossary-search input {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #8a9091;
+  background: var(--white);
+  font-size: 13px;
+}
+
+.glossary-grid {
+  align-items: stretch;
+}
+
+.page.glossary-page {
+  display: block;
+  flex: none;
+}
+
+.page .glossary-grid {
+  flex: none;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  grid-template-rows: none;
+}
+
+.page .glossary-grid .panel.feature {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
+
+/* Side-by-side panels share a height; their tables stretch to fill it. */
+.page .glossary-grid .panel:not(.feature) {
+  display: flex;
+  flex-direction: column;
+}
+
+.page .glossary-grid .panel:not(.feature) .table-wrap {
+  flex: 1;
+}
+
+.page .glossary-grid .panel:not(.feature) table {
+  height: 100%;
+}
+
+@media (max-width: 860px) {
+  .page .glossary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.glossary-table th,
+.glossary-table td {
+  white-space: normal;
+  vertical-align: top;
+  line-height: 1.4;
+}
+
+.glossary-table tbody th {
+  min-width: 150px;
+}
+
+.glossary-table td a {
+  color: var(--blue);
+  white-space: nowrap;
+}
+
 /* Advisor Scorecard */
 .sc-header h1 {
   line-height: 1.1;

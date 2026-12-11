@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, MessageSquareText, Minus, Star } from 'lucide-react'
 import { DIMENSIONS, QA_TARGET } from '../data/constants'
+import { SCORECARD_DEFINITIONS } from '../data/glossaryData'
 import { NPS_ATTRIBUTES, NPS_TARGET, OSAT_TARGET, TREND_WEEKS } from '../data/scorecardData'
 import type { ScorecardData, ScorecardMetrics } from '../types/scorecard'
 import { fmtInt } from '../utils/format'
@@ -18,21 +19,6 @@ type Change = KpiComparison['change']
 type Better = 'higher' | 'lower' | 'neutral'
 
 const TREND_VIEWS = ['NPS', 'OSAT', 'Quality'] as const
-
-const SCORECARD_DEFINITIONS = [
-  ['NPS Score', '% of promoters (ratings 9-10) minus % of detractors (ratings 0-6) among valid survey responses. Target: 70.'],
-  ['OSAT Score', 'Satisfaction score from 0 to 100: the share of valid survey responses that are satisfied. Target: 85.'],
-  ['QA Score', 'Average Quality Assessment score across completed evaluations, from 0 to 135. Target: 80.'],
-  ['QA Exceeds Expectations', 'Evaluations with a QA score above 100.'],
-  ['Team Score', 'The same metric calculated for all Camelia team advisors under the selected filters.'],
-  ['Average Handle Time (AHT)', 'Average talk time plus hold time plus after call work (ACW) for phone calls.'],
-  ['Calls per Hour', 'Phone calls handled per voice-staffed hour.'],
-  ['Availability %', 'Share of logged-in time spent in Available status. Not affected by the channel filter.'],
-  ['FCR %', 'First contact resolution: share of handled contacts resolved at first contact.'],
-  ['Transfers %', 'Share of handled contacts transferred to another team.'],
-  ['Escalation Rate %', 'Share of handled contacts escalated beyond first-line support.'],
-  ['Comparison', 'Prior week is the seven-day week (Monday to Sunday) immediately before the selected week.'],
-] as const
 
 const fmtNps = (value: number | null) => (value === null ? '\u2014' : `${value < 0 ? '\u2212' : ''}${Math.abs(Math.round(value))}`)
 const fmtWhole = (value: number | null) => (value === null ? '\u2014' : String(Math.round(value)))

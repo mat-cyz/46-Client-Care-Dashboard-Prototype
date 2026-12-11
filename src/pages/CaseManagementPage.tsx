@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CASE_DEFINITIONS } from '../data/glossaryData'
 import type { CaseDashboardData } from '../types/cases'
 import { fmtInt, fmtPct } from '../utils/format'
 import { AgingChart, ReasonBarChart, ResolutionTrendChart, RiskMatrixChart, WorkloadChart } from '../components/CaseCharts'
@@ -12,15 +13,6 @@ type LoadState = 'loading' | 'loaded' | 'error'
 
 const TREND_VIEWS = ['Week', 'Month'] as const
 const WORKLOAD_VIEWS = ['Client Tier', 'Boutique'] as const
-
-const CASE_DEFINITIONS = [
-  ['Total Case Count', 'Cases created in the current selection.'],
-  ['Open Technical Bugs', 'Open cases with the reason Disconnected / Dead Air or Incomplete Chat.'],
-  ['Escalated Case Count', 'Cases that were escalated beyond the first-line team.'],
-  ['Requires Follow-Up Case Count', 'Cases flagged as needing further follow-up.'],
-  ['First Call Resolution', 'Share of cases resolved at first contact.'],
-  ['Case duration', 'Days from creation to closure; for open cases, age as of the last data date.'],
-] as const
 
 // Same-period-last-year value and variance; rates are compared in points, counts in percent.
 function comparison(current: number, previous: number | undefined, format: (n: number) => string, better: 'higher' | 'lower' | 'neutral', unit: 'percent' | 'points' = 'percent'): KpiComparison {

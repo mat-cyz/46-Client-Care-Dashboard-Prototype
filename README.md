@@ -23,6 +23,7 @@ Use `npm run build` for a production build.
 - `src/pages/CaseManagementPage.tsx` is the Case Management page (hash route `#case-management`): five KPIs, case volume by reason, a Week/Month resolution trend, an operational risk bubble matrix, open workload by team or boutique, and case aging. It is backed by `src/data/caseData.ts` (mock Salesforce Case records), `src/services/caseService.ts`, and `src/types/cases.ts`.
 - `src/pages/AdvisorScorecardPage.tsx` is the Advisor Scorecard page (hash route `#advisor-scorecard`): weekly NPS, OSAT, and QA KPIs against targets (70, 85, 80) and the Camelia team score, voice of the client, a 6-week trend, NPS and quality insights, plus Activity, Efficiency, and Work Context sections that compare to the prior week. Filters: advisor, week (defaults to the last completed Mon-Sun week), and channel. It is backed by `src/data/scorecardData.ts` (mock weekly data), `src/services/scorecardService.ts`, and `src/types/scorecard.ts`.
 - `src/views` hold each page's filters and data loading; `src/App.tsx` switches pages from the URL hash and the sidebar.
+- `src/pages/GlossaryPage.tsx` is the Glossary page (hash route `#glossary`): searchable KPI definitions (filterable by page, with source), data sources, refresh rules, and targets and thresholds. Its content comes from `src/data/glossaryData.ts`, which also supplies the page footer DEFINITIONS popovers so the wording stays in one place.
 
 ## Behavior notes
 

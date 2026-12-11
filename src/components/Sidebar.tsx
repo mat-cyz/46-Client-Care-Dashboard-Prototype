@@ -23,7 +23,7 @@ const NAVIGATION: NavEntry[] = [
   { id: 'boutique-collaboration', label: 'Boutique Collaboration', icon: Store, scope: 'client care and boutique handoffs and follow-ups.' },
   { id: 'operational-performance', label: 'Operational Performance', icon: Gauge, scope: 'service levels, handle times, and staffing.' },
   { id: 'knowledge-docs', label: 'Knowledge & Docs', icon: FileText, scope: 'knowledge articles, usage, and documentation gaps.' },
-  { id: 'glossary', label: 'Glossary', icon: BookOpen, scope: 'KPI definitions, data sources, and refresh rules.' },
+  { id: 'glossary', label: 'Glossary', icon: BookOpen, page: 'glossary' },
 ]
 
 // Logo lives at public/CC Logo_F&B.jpg; the sidebar hides it if the file is missing.
